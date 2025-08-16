@@ -25,32 +25,69 @@ class FedRateMarketAnalyzer:
         self.analysis_results = {}
         
     def fetch_fed_rate_data(self):
-        """Fetch Federal Reserve rate data using FRED API simulation"""
-        # Simulating FRED API data - in production, use actual FRED API
-        dates = pd.date_range(start='2020-01-01', end='2024-12-31', freq='D')
-        
-        # Simulate Fed rate changes based on actual historical pattern
-        fed_rates = []
-        current_rate = 1.75  # Pre-COVID rate
-        
-        for date in dates:
-            # Simulate major rate changes
-            if date >= pd.Timestamp('2020-03-15') and date <= pd.Timestamp('2020-04-30'):
-                current_rate = max(0.25, current_rate - 0.01)  # COVID emergency cuts
-            elif date >= pd.Timestamp('2022-03-01'):
-                if date.month % 2 == 0:  # Rate hikes every other month
-                    current_rate = min(5.5, current_rate + 0.025)  # 2022-2024 rate hikes
+        """Fetch real Federal Reserve rate data using FRED web scraping"""
+        try:
+            # Use pandas to read Fed rate data from FRED (free, no API key needed)
+            url = "https://fred.stlouisfed.org/graph/fredgraph.csv?bgcolor=%23e1e9f0&chart_type=line&drp=0&fo=open%20sans&graph_bgcolor=%23ffffff&height=450&mode=fred&recession_bars=on&txtcolor=%23444444&ts=12&tts=12&width=1318&nt=0&thu=0&trc=0&show_legend=yes&show_axis_titles=yes&show_tooltip=yes&id=FEDFUNDS&scale=left&cosd=2020-01-01&coed=2024-12-31&line_color=%234572a7&link_values=false&line_style=solid&mark_type=none&mw=3&lw=2&ost=-99999&oet=99999&mma=0&fml=a&fq=Monthly&fam=avg&fgst=lin&fgsnd=2020-02-01&line_index=1&transformation=lin&vintage_date=2024-12-31&revision_date=2024-12-31&nd=1954-07-01"
             
-            fed_rates.append(current_rate + np.random.normal(0, 0.05))
-        
-        self.fed_rate_data = pd.DataFrame({
-            'date': dates,
-            'fed_rate': fed_rates
-        })
-        self.fed_rate_data.set_index('date', inplace=True)
-        
-        print("✓ Fed rate data fetched successfully")
-        return self.fed_rate_data
+            fed_data = pd.read_csv(url)
+            fed_data.columns = ['date', 'fed_rate']
+            fed_data['date'] = pd.to_datetime(fed_data['date'])
+            fed_data.set_index('date', inplace=True)
+            
+            # Forward fill to get daily data
+            full_date_range = pd.date_range(start='2020-01-01', end='2024-12-31', freq='D')
+            fed_data_daily = fed_data.reindex(full_date_range)
+            fed_data_daily['fed_rate'] = fed_data_daily['fed_rate'].fillna(method='ffill')
+            
+            self.fed_rate_data = fed_data_daily
+            print("✅ Real Fed rate data fetched successfully from FRED")
+            print(f"   Rate range: {fed_data_daily['fed_rate'].min():.2f}% - {fed_data_daily['fed_rate'].max():.2f}%")
+            return self.fed_rate_data
+            
+        except Exception as e:
+            print(f"⚠️  Could not fetch real FRED data ({e}), using realistic simulation")
+            # Fallback to realistic historical data
+            dates = pd.date_range(start='2020-01-01', end='2024-12-31', freq='D')
+            
+            # Use actual historical Fed rate levels
+            fed_rates = []
+            for date in dates:
+                if date < pd.Timestamp('2020-03-01'):
+                    rate = 1.75  # Pre-COVID
+                elif date < pd.Timestamp('2020-05-01'):
+                    rate = 0.25  # COVID emergency cuts
+                elif date < pd.Timestamp('2022-03-16'):
+                    rate = 0.25  # Zero rate period
+                elif date < pd.Timestamp('2022-05-04'):
+                    rate = 0.50  # First 2022 hike
+                elif date < pd.Timestamp('2022-06-15'):
+                    rate = 0.75  # May hike
+                elif date < pd.Timestamp('2022-07-27'):
+                    rate = 1.75  # June hike
+                elif date < pd.Timestamp('2022-09-21'):
+                    rate = 2.50  # July hike
+                elif date < pd.Timestamp('2022-11-02'):
+                    rate = 3.25  # September hike
+                elif date < pd.Timestamp('2022-12-14'):
+                    rate = 4.00  # November hike
+                elif date < pd.Timestamp('2023-02-01'):
+                    rate = 4.50  # December hike
+                elif date < pd.Timestamp('2023-03-22'):
+                    rate = 4.75  # February hike
+                elif date < pd.Timestamp('2023-05-03'):
+                    rate = 5.00  # March hike
+                else:
+                    rate = 5.25  # Current level
+                    
+                fed_rates.append(rate)
+            
+            self.fed_rate_data = pd.DataFrame({
+                'fed_rate': fed_rates
+            }, index=dates)
+            
+            print("✅ Historical Fed rate data created successfully")
+            return self.fed_rate_data
     
     def fetch_market_data(self, symbols=['SPY', 'QQQ', 'IWM', 'VIX']):
         """Fetch market data using yfinance"""

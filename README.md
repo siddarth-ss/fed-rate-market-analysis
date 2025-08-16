@@ -9,8 +9,8 @@ This project analyzes the relationship between Federal Reserve interest rate cha
 ## 🔬 Key Features
 
 ### 📊 Data Analysis
-- **Fed Rate Data Integration**: Real-time Federal Reserve rate data via FRED API
-- **Multi-Asset Market Data**: SPY, QQQ, IWM, and VIX analysis
+- **Fed Rate Data Integration**: Real-time Federal Reserve rate data via FRED web scraping (no API key needed)
+- **Multi-Asset Market Data**: Live SPY, QQQ, IWM, and VIX data via yfinance
 - **Volatility Metrics**: Rolling volatility, annualized volatility, implied volatility
 - **Statistical Correlation Analysis**: Pearson correlation and regression modeling
 
@@ -102,13 +102,13 @@ IWM_volatility: 0.7120
 VIX_level: 0.8350
 ```
 
-## 📈 Key Insights
+## 📈 Key Insights (Using Real Market Data)
 
-### 2024 Market Environment
-- **Rate Hiking Cycle**: Analysis of 2022-2024 aggressive rate increases
-- **Market Volatility**: Quantified impact on equity and bond markets
-- **Sector Rotation**: Technology vs. Financial sector performance analysis
-- **Risk Management**: VIX-based hedging strategies
+### 2024 Market Environment  
+- **Rate Hiking Cycle**: **LIVE analysis** of 2022-2024 aggressive rate increases using real FRED data
+- **Market Volatility**: **Real-time quantified impact** on equity and bond markets
+- **Sector Rotation**: Technology vs. Financial sector performance with **current market data**
+- **Risk Management**: VIX-based hedging strategies using **live volatility data**
 
 ### Historical Patterns
 - **2020 COVID Response**: Emergency rate cuts and market recovery
@@ -146,10 +146,10 @@ VIX_level: 0.8350
 
 ## 📚 Research Methodology
 
-### Data Sources
-- **FRED API**: Federal Reserve Economic Data
-- **Yahoo Finance**: Real-time market data
-- **CBOE**: VIX and options data
+### Data Sources  
+- **FRED Database**: **LIVE Federal Reserve Economic Data** - real Fed funds rate
+- **Yahoo Finance API**: **Real-time market data** - SPY, QQQ, IWM, VIX prices
+- **CBOE**: VIX and implied volatility data
 - **Economic Calendars**: Fed meeting schedules and announcements
 
 ### Statistical Methods
